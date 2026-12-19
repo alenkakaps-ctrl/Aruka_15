@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>С 15-летием, Аружан! 💖 Астана ⇄ Омск</title>
+    <style>
+        /* =========================================================
+           1. ПАЛИТРА, ШРИФТЫ И БАЗОВЫЕ СТИЛИ (ВОЗВРАЩЁННЫЙ ИНТЕРФЕЙС)
+        ========================================================= */
+        :root {
+            --pink-deep: #d63384;
+            --pink-main: #ff69b4;
+            --pink-soft: #ffb6c1;
+            --pink-bg: #fff0f5;
+            --text-dark: #4a2335;
+            --text-muted: #7a4b61;
+            --glass: rgba(255, 255, 255, 0.84);
+            --glass-border: rgba(255, 255, 255, 0.95);
+            --shadow: 0 20px 44px -14px rgba(214, 51, 132, 0.22);
+            --radius-lg: 26px;
+            --radius-pill: 999px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-serif: Georgia, "Times New Roman", serif;
+        }
+
+        /* =========================================================
+           10. КОНВЕРТ-ПИСЬМО (ЛИСТ ВЫЕЗЖАЕТ ИЗНУТРИ КОНВЕРТА)
+        ========================================================= */
+        .env-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 0 8px;
+        }
+
+        .env-stage {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            min-height: 220px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            transition: min-height 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            margin-top: 8px;
+        }
+
+        .env-stage.is-open {
+            min-height: 410px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            max-width: 330px;
+            height: 205px;
+            background: linear-gradient(135deg, #f48fb1, #ec407a);
+            border-radius: 16px;
+            box-shadow: 0 18px 36px -10px rgba(214, 51, 132, 0.32);
+            cursor: pointer;
+            perspective: 1000px;
+            overflow: visible;
+        }
+
+        /* Задняя стенка конверта */
+        .env-back {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, #f06292 0%, #e91e63 100%);
+            border-radius: 16px;
+            z-index: 1;
+        }
+
+        /* Бумажное письмо внутри конверта */
+        .letter-sheet {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            max-height: 178px;
+            overflow: hidden;
+            background: #fffdf9;
+            border: 1.5px solid #ffb6c1;
+            border-radius: 14px;
+            padding: 20px 18px;
+            text-align: left;
+            box-shadow: 0 6px 18px rgba(214, 51, 132, 0.14);
+            z-index: 2;
+            transform: translateY(0);
+            opacity: 0;
+            pointer-events: none;
+            transition:
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                max-height 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.35s ease,
+                box-shadow 0.5s ease;
+        }
+
+        .envelope.open .letter-sheet {
+            transform: translateY(-165px);
+            max-height: 360px;
+            overflow-y: auto;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 6;
+            box-shadow: 0 22px 44px -10px rgba(214, 51, 132, 0.32);
+            transition-delay: 0.35s, 0.35s, 0.3s, 0.35s;
+        }
+
+        .letter-sheet h3 {
+            font-family: var(--font-serif);
+            color: var(--pink-deep);
+            font-size: 1.24rem;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .letter-sheet p {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            line-height: 1.58;
+        }
+
+        .letter-sign {
+            text-align: right;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-weight: 700;
+            color: var(--pink-deep);
+            font-size: 0.98rem;
+            margin-top: 12px;
+        }
+
+        /* Передний карман конверта (перекрывает низ письма) */
+        .env-pocket {
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 4;
+        }
+
+        .env-pocket::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ffb6c1 0%, #ff80ab 100%);
+            clip-path: polygon(0 0, 52% 54%, 0 100%);
+        }
+
+        .env-pocket::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(225deg, #ffb6c1 0%, #f48fb1 100%);
+            clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+        }
+
+        .env-bottom {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(0deg, #ff69b4 0%, #ffa0bd 100%);
+            clip-path: polygon(0 100%, 50% 48%, 100% 100%);
+            border-radius: 0 0 16px 16px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Верхний треугольный клапан */
+        .env-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 112px;
+            background: linear-gradient(180deg, #ff99bb 0%, #f06292 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border-radius: 16px 16px 0 0;
+            transform-origin: top center;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s linear 0.25s;
+            z-index: 7;
+            pointer-events: none;
+        }
+
+        .envelope.open .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s linear 0.15s;
+        }
+
+        .env-seal {
+            position: absolute;
+            top: 86px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 6px 16px rgba(214, 51, 132, 0.35);
+            z-index: 8;
+            transition: opacity 0.28s ease, transform 0.28s ease;
+            pointer-events: none;
+        }
+
+        .envelope.open .env-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.3);
+        }
+
+        .env-label {
+            position: absolute;
+            bottom: 14px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-family: var(--font-serif);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            text-shadow: 0 2px 6px rgba(150, 20, 80, 0.25);
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .env-btn-row {
+            margin-top: 18px;
+        }
+
+        @media (max-width: 420px) {
+            .env-stage.is-open {
+                min-height: 440px;
+            }
+            .envelope.open .letter-sheet {
+                transform: translateY(-185px);
+                max-height: 390px;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            color: var(--text-dark);
+            background: linear-gradient(-45deg, #fff0f5, #ffe4ec, #ffd6e4, #fff5f8);
+            background-size: 400% 400%;
+            animation: bgFlow 14s ease infinite;
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.5;
+            padding-bottom: 56px;
+        }
+
+        @keyframes bgFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .hidden { display: none !important; }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid var(--glass-border);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius-lg);
+        }
+
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+        }
+
+        button:active { transform: scale(0.96); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff69b4, #d63384);
+            color: #fff;
+            font-weight: 700;
+            padding: 14px 28px;
+            border-radius: var(--radius-pill);
+            box-shadow: 0 10px 24px -8px rgba(214, 51, 132, 0.55);
+            font-size: 0.96rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px -8px rgba(214, 51, 132, 0.65);
+        }
+
+        .btn-soft {
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--pink-deep);
+            font-weight: 700;
+            padding: 11px 22px;
+            border-radius: var(--radius-pill);
+            border: 1.5px solid #ffb6c1;
+            font-size: 0.9rem;
+        }
+
+        .btn-soft:hover {
+            background: #fff0f5;
+            transform: translateY(-1px);
+        }
+
+        /* =========================================================
+           2. КОНФЕТТИ-КАНВАС
+        ========================================================= */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 200;
+        }
+
+        /* =========================================================
+           3. ВЕРХНИЙ МУЗЫКАЛЬНЫЙ ПЛЕЕР (ФИКСИРОВАННЫЙ)
+        ========================================================= */
+        .music-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 120;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            pointer-events: none;
+        }
+
+        .music-pill {
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 14px 7px 8px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid #ffb6c1;
+            box-shadow: 0 8px 22px rgba(214, 51, 132, 0.16);
+        }
+
+        .music-toggle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff69b4, #d63384);
+            color: #fff;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(214, 51, 132, 0.35);
+            flex-shrink: 0;
+        }
+
+        .music-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.15;
+        }
+
+        .music-name {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        .music-state {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--pink-deep);
+        }
+
+        .vol-box {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding-left: 8px;
+            border-left: 1px solid #ffb6c1;
+            font-size: 0.8rem;
+        }
+
+        .vol-slider {
+            width: 68px;
+            accent-color: #d63384;
+            cursor: pointer;
+        }
+
+        .top-tag {
+            pointer-events: auto;
+            padding: 7px 14px;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.9);
+            border: 1.5px solid #ffb6c1;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--pink-deep);
+            box-shadow: 0 8px 22px rgba(214, 51, 132, 0.14);
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           4. СТАРТОВЫЙ ЭКРАН (ИНТРО С ФРАЗАМИ)
+        ========================================================= */
+        #introOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: linear-gradient(-45deg, #fff0f5, #ffe4ec, #ffd1e0, #fff5f8);
+            background-size: 400% 400%;
+            animation: bgFlow 14s ease infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .float-layer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .float-item {
+            position: absolute;
+            font-size: 1.8rem;
+            opacity: 0.45;
+            animation: floatSoft 6s ease-in-out infinite;
+        }
+
+        @keyframes floatSoft {
+            0%, 100% { transform: translateY(0px) rotate(-4deg); }
+            50% { transform: translateY(-16px) rotate(6deg); }
+        }
+
+        .intro-card {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 480px;
+            padding: 38px 26px;
+        }
+
+        .intro-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: var(--radius-pill);
+            background: #ffe4ec;
+            color: var(--pink-deep);
+            font-size: 0.78rem;
+            font-weight: 800;
+            margin-bottom: 22px;
+        }
+
+        .phrase-box {
+            min-height: 112px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        #introPhrase {
+            font-family: var(--font-serif);
+            font-size: clamp(1.3rem, 4.8vw, 1.85rem);
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1.38;
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .phrase-out {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        .intro-dots {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+            margin-bottom: 26px;
+        }
+
+        .dot {
+            width: 9px;
+            height: 6px;
+            border-radius: var(--radius-pill);
+            background: #ffb6c1;
+            transition: all 0.35s ease;
+        }
+
+        .dot.active {
+            width: 26px;
+            background: #d63384;
+        }
+
+        /* =========================================================
+           5. ОСНОВНОЙ КОНТЕЙНЕР
+        ========================================================= */
+        #mainPage {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 84px 16px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: appear 0.65s ease;
+        }
+
+        @keyframes appear {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-section {
+            padding: 26px 22px;
+        }
+
+        .section-heading {
+            font-family: var(--font-serif);
+            font-size: 1.48rem;
+            color: var(--pink-deep);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .section-sub {
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        /* HERO */
+        .hero {
+            text-align: center;
+            padding: 32px 22px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: var(--radius-pill);
+            background: #ffe4ec;
+            color: var(--pink-deep);
+            font-size: 0.82rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(1.9rem, 6vw, 2.9rem);
+            font-weight: 700;
+            color: var(--pink-deep);
+            line-height: 1.22;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+            margin-bottom: 20px;
+        }
+
+        /* =========================================================
+           6. МОСТ «АСТАНА ⇄ ОМСК»
+        ========================================================= */
+        .bridge-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.84rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+        }
+
+        #distanceBadge {
+            padding: 5px 12px;
+            border-radius: var(--radius-pill);
+            background: #ffe4ec;
+            color: var(--pink-deep);
+            font-size: 0.78rem;
+            font-weight: 800;
+            transition: all 0.35s ease;
+        }
+
+        #distanceBadge.near {
+            background: #dcfce7;
+            color: #15803d;
+            transform: scale(1.06);
+        }
+
+        .bridge-track {
+            position: relative;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10px;
+            margin-bottom: 14px;
+        }
+
+        .city-point {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            z-index: 2;
+            flex-shrink: 0;
+        }
+
+        .city-point.astana {
+            background: #ff69b4;
+            box-shadow: 0 0 0 6px rgba(255, 105, 180, 0.25);
+        }
+
+        .city-point.omsk {
+            background: #d63384;
+            box-shadow: 0 0 0 6px rgba(214, 51, 132, 0.25);
+        }
+
+        .bridge-svg {
+            flex: 1;
+            height: 30px;
+            margin: 0 6px;
+        }
+
+        .bridge-line {
+            stroke: #ff69b4;
+            stroke-width: 3;
+            stroke-dasharray: 7 7;
+            fill: none;
+            animation: dashScroll 1.2s linear infinite;
+        }
+
+        @keyframes dashScroll {
+            to { stroke-dashoffset: -28; }
+        }
+
+        .flying-heart {
+            position: absolute;
+            top: 50%;
+            left: 16px;
+            font-size: 1.5rem;
+            pointer-events: none;
+            z-index: 5;
+            animation: heartFly 1.15s ease-in-out forwards;
+        }
+
+        @keyframes heartFly {
+            0% { left: 16px; transform: translateY(-50%) scale(0.7); opacity: 0.3; }
+            25% { opacity: 1; transform: translateY(-95%) scale(1.25); }
+            60% { transform: translateY(-30%) scale(1.1); }
+            100% { left: calc(100% - 38px); transform: translateY(-50%) scale(0.9); opacity: 0; }
+        }
+
+        .bridge-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .hug-text {
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* =========================================================
+           7. КВИЗ
+        ========================================================= */
+        .quiz-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--pink-deep);
+            margin-bottom: 8px;
+        }
+
+        .progress-bg {
+            width: 100%;
+            height: 8px;
+            border-radius: var(--radius-pill);
+            background: #ffe4ec;
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        #quizProgress {
+            height: 100%;
+            width: 33.3%;
+            background: linear-gradient(90deg, #ffb6c1, #d63384);
+            border-radius: var(--radius-pill);
+            transition: width 0.35s ease;
+        }
+
+        #quizQuestionText {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--text-dark);
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            width: 100%;
+            text-align: left;
+            padding: 13px 16px;
+            border-radius: 16px;
+            background: #fff;
+            border: 1.5px solid #ffb6c1;
+            color: var(--text-dark);
+            font-size: 0.94rem;
+            font-weight: 600;
+        }
+
+        .quiz-option:hover:not(:disabled) {
+            background: #fff0f5;
+            border-color: #ff69b4;
+        }
+
+        .quiz-option.correct {
+            background: #dcfce7;
+            border-color: #22c55e;
+            color: #166534;
+        }
+
+        .quiz-option.wrong {
+            background: #ffe4e6;
+            border-color: #fb7185;
+            color: #9f1239;
+        }
+
+        #quizFeedback {
+            margin-top: 14px;
+            padding: 11px 14px;
+            border-radius: 14px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .quiz-done {
+            text-align: center;
+            padding: 14px 6px;
+        }
+
+        .quiz-badge {
+            display: inline-block;
+            margin: 10px 0 16px;
+            padding: 8px 18px;
+            border-radius: var(--radius-pill);
+            background: #ffe4ec;
+            color: var(--pink-deep);
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        /* =========================================================
+           8. БАНОЧКА «ОТКРОЙ, КОГДА...»
+        ========================================================= */
+        .jar-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .jar-btn {
+            background: linear-gradient(135deg, #fff, #fff0f5);
+            border: 1.5px solid #ffb6c1;
+            border-radius: 20px;
+            padding: 18px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.86rem;
+            color: var(--text-dark);
+            box-shadow: 0 8px 18px rgba(214, 51, 132, 0.08);
+        }
+
+        .jar-btn:hover {
+            transform: translateY(-3px);
+            border-color: #ff69b4;
+        }
+
+        .jar-btn .em { font-size: 2rem; }
+
+        #jarModal {
+            position: fixed;
+            inset: 0;
+            z-index: 150;
+            background: rgba(74, 35, 53, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .jar-modal-card {
+            width: 100%;
+            max-width: 390px;
+            background: #fff;
+            border-radius: 26px;
+            border: 2px solid #ffb6c1;
+            padding: 28px 22px;
+            text-align: center;
+            box-shadow: 0 24px 48px rgba(214, 51, 132, 0.25);
+        }
+
+        .jar-modal-em { font-size: 2.6rem; margin-bottom: 10px; }
+        .jar-modal-title {
+            font-family: var(--font-serif);
+            font-size: 1.28rem;
+            color: var(--pink-deep);
+            margin-bottom: 10px;
+        }
+        .jar-modal-text {
+            font-size: 0.94rem;
+            color: var(--text-dark);
+            line-height: 1.55;
+            margin-bottom: 20px;
+        }
+
+        /* =========================================================
+           9. МИНИ-ИГРА (30 СЕК)
+        ========================================================= */
+        .game-hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 16px;
+            border-radius: 16px;
+            background: #fff0f5;
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: var(--pink-deep);
+            margin-bottom: 12px;
+        }
+
+        .game-stage {
+            position: relative;
+            width: 100%;
+            height: 310px;
+            border-radius: 22px;
+            overflow: hidden;
+            background: linear-gradient(180deg, #fff0f5, #ffe4ec);
+            border: 2px solid #ffb6c1;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: pointer;
+        }
+
+        .game-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 240, 245, 0.9);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            gap: 12px;
+        }
+
+        .coupon {
+            width: 100%;
+            max-width: 340px;
+            padding: 18px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #fff, #ffe4ec);
+            border: 2px dashed #d63384;
+            box-shadow: 0 10px 24px rgba(214, 51, 132, 0.15);
+        }
+
+        .coupon-top {
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #d63384;
+            margin-bottom: 6px;
+        }
+
+        .coupon-main {
+            font-size: 0.98rem;
+            font-weight: 800;
+            color: var(--text-dark);
+        }
+
+        /* =========================================================
+           10. КОНВЕРТ-ПИСЬМО
+        ========================================================= */
+        .env-wrap {
+            text-align: center;
+            padding: 10px 0 6px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            max-width: 310px;
+            height: 196px;
+            margin: 12px auto 0;
+            background: linear-gradient(135deg, #ffb6c1, #ff69b4);
+            border-radius: 18px;
+            box-shadow: 0 16px 32px rgba(214, 51, 132, 0.28);
+            cursor: pointer;
+            perspective: 900px;
+        }
+
+        .env-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 108px;
+            background: #f78cb3;
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            border-radius: 18px 18px 0 0;
+            transform-origin: top center;
+            transition: transform 0.6s ease;
+            z-index: 3;
+        }
+
+        .envelope.open .env-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .env-seal {
+            position: absolute;
+            top: 82px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 6px 14px rgba(214, 51, 132, 0.35);
+            z-index: 4;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope.open .env-seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+        }
+
+        .env-label {
+            position: absolute;
+            bottom: 16px;
+            left: 0;
+            right: 0;
+            font-family: var(--font-serif);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .letter-box {
+            margin-top: 16px;
+            background: #fff;
+            border: 1.5px solid #ffb6c1;
+            border-radius: 22px;
+            padding: 24px 20px;
+            text-align: left;
+            animation: appear 0.5s ease;
+        }
+
+        .letter-box h3 {
+            font-family: var(--font-serif);
+            color: var(--pink-deep);
+            font-size: 1.38rem;
+            margin-bottom: 12px;
+        }
+
+        .letter-box p {
+            font-size: 0.94rem;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .letter-sign {
+            text-align: right;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-weight: 700;
+            color: var(--pink-deep);
+            font-size: 1.04rem;
+            margin-top: 14px;
+        }
+
+        /* =========================================================
+           11. ТОРТИК С ЦИФРАМИ «15» И СВЕЧКАМИ
+        ========================================================= */
+        .cake-area {
+            text-align: center;
+            padding-top: 10px;
+        }
+
+        .cake-stage {
+            position: relative;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 18px 0 22px;
+        }
+
+        .candles-row {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 28px;
+            margin-bottom: -4px;
+            z-index: 3;
+        }
+
+        .candle {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 4px 10px 0;
+        }
+
+        .flame {
+            width: 14px;
+            height: 22px;
+            background: radial-gradient(circle at 50% 70%, #fff7b2 0%, #ffb703 55%, #fb7185 100%);
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            box-shadow: 0 0 16px rgba(255, 183, 3, 0.85);
+            animation: flicker 0.6s ease-in-out infinite alternate;
+            margin-bottom: 4px;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .candle.out .flame {
+            opacity: 0;
+            transform: scale(0.2);
+            animation: none;
+        }
+
+        @keyframes flicker {
+            from { transform: scale(1) rotate(-3deg); }
+            to { transform: scale(1.1) rotate(3deg); }
+        }
+
+        .smoke {
+            position: absolute;
+            top: -12px;
+            font-size: 1.1rem;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .candle.out .smoke {
+            animation: smokeRise 1.2s ease-out forwards;
+        }
+
+        @keyframes smokeRise {
+            0% { opacity: 0.9; transform: translateY(0) scale(0.6); }
+            100% { opacity: 0; transform: translateY(-28px) scale(1.5); }
+        }
+
+        .num-candle {
+            font-family: var(--font-serif);
+            font-size: 3.1rem;
+            font-weight: 800;
+            line-height: 1;
+            color: #d63384;
+            text-shadow: 0 3px 0 #fff, 0 5px 12px rgba(214, 51, 132, 0.28);
+            user-select: none;
+        }
+
+        .cake-tier-top {
+            width: 190px;
+            height: 46px;
+            background: linear-gradient(180deg, #fff 0%, #ffe4ec 100%);
+            border-radius: 18px 18px 8px 8px;
+            border: 2px solid #ffb6c1;
+            box-shadow: inset 0 -6px 0 rgba(255, 182, 193, 0.45);
+        }
+
+        .cake-tier-bottom {
+            width: 248px;
+            height: 62px;
+            background: linear-gradient(180deg, #ffb6c1 0%, #ff69b4 100%);
+            border-radius: 12px 12px 22px 22px;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 800;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            box-shadow: 0 12px 24px rgba(214, 51, 132, 0.28);
+        }
+
+        .cake-plate {
+            width: 280px;
+            height: 14px;
+            background: #fff;
+            border-radius: var(--radius-pill);
+            border: 1.5px solid #ffb6c1;
+            box-shadow: 0 8px 16px rgba(214, 51, 132, 0.14);
+        }
+
+        #wishMessage {
+            margin-top: 14px;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--pink-deep);
+        }
+
+        .footer-note {
+            text-align: center;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            padding-top: 8px;
+        }
+
+        @media (max-width: 480px) {
+            .vol-slider { width: 52px; }
+            .top-tag { display: none; }
+            .jar-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- 1. ВЕРХНИЙ МУЗЫКАЛЬНЫЙ ПЛЕЕР -->
+    <header class="music-bar">
+        <div class="music-pill">
+            <button class="music-toggle" id="musicToggle" aria-label="Включить или выключить музыку">▶</button>
+            <div class="music-info">
+                <span class="music-name">Нежная мелодия</span>
+                <span class="music-state" id="musicState">Нажми, чтобы включить</span>
+            </div>
+            <div class="vol-box">
+                <span>🔊</span>
+                <input type="range" id="volumeSlider" class="vol-slider" min="0" max="1" step="0.02" value="0.45" aria-label="Громкость">
+            </div>
+        </div>
+        <div class="top-tag">Астана ⇄ Омск • 15 лет</div>
+    </header>
+
+    <!-- 2. СТАРТОВЫЙ ЭКРАН (ИНТРО С ФРАЗАМИ) -->
+    <section id="introOverlay">
+        <div class="float-layer">
+            <span class="float-item" style="top:12%; left:10%; animation-delay:0s;">💖</span>
+            <span class="float-item" style="top:18%; right:12%; animation-delay:1s;">✨</span>
+            <span class="float-item" style="bottom:20%; left:14%; animation-delay:2s;">🌸</span>
+            <span class="float-item" style="bottom:16%; right:10%; animation-delay:0.5s;">💗</span>
+            <span class="float-item" style="top:48%; left:6%; animation-delay:1.5s;">🌷</span>
+            <span class="float-item" style="top:44%; right:7%; animation-delay:2.5s;">✨</span>
+        </div>
+
+        <div class="glass intro-card">
+            <div class="intro-badge">Астана ⇄ Омск • 640 км</div>
+            <div class="phrase-box">
+                <div id="introPhrase">Привет, Аружан...</div>
+            </div>
+            <div class="intro-dots" id="introDots">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+                <span class="dot"></span>
+            </div>
+            <button class="btn-primary" id="openCardBtn">Открыть поздравление ✨</button>
+        </div>
+    </section>
+
+    <!-- ОСНОВНАЯ СТРАНИЦА -->
+    <main id="mainPage" class="hidden">
+
+        <!-- 3. ГЛАВНЫЙ ЭКРАН (HERO) -->
+        <section class="glass hero">
+            <div class="hero-badge">15 лет • от Али</div>
+            <h1>С Днём Рождения, Аружан! 🎂</h1>
+            <p>Пусть этот день будет таким же тёплым, нежным и ярким, как твоя улыбка. Даже через 640 км — я рядом!</p>
+            <button class="btn-primary" id="heroConfettiBtn">Запустить салют 🎉</button>
+        </section>
+
+        <!-- 4. ИНТЕРАКТИВНЫЙ МОСТ «АСТАНА ⇄ ОМСК» -->
+        <section class="glass card-section">
+            <h2 class="section-heading">Мост между нами</h2>
+            <p class="section-sub">Астана и Омск кажутся далёкими только на карте</p>
+
+            <div class="bridge-header">
+                <span>Астана (Али)</span>
+                <span id="distanceBadge">640 км</span>
+                <span>Омск (Аружан)</span>
+            </div>
+
+            <div class="bridge-track" id="bridgeTrack">
+                <div class="city-point astana"></div>
+                <svg class="bridge-svg" viewBox="0 0 200 30" preserveAspectRatio="none">
+                    <path class="bridge-line" d="M 0 15 Q 100 0 200 15"></path>
+                </svg>
+                <div class="city-point omsk"></div>
+            </div>
+
+            <div class="bridge-actions">
+                <span class="hug-text" id="hugCounter">Обнимашек отправлено: 0</span>
+                <button class="btn-primary" id="sendHugBtn">Отправить обнимашки 🤗</button>
+            </div>
+        </section>
+
+        <!-- 5. КВИЗ -->
+        <section class="glass card-section">
+            <h2 class="section-heading">Маленький квиз для тебя</h2>
+            <p class="section-sub">Всего 3 вопроса — проверю, как хорошо ты нас помнишь</p>
+
+            <div id="quizBody">
+                <div class="quiz-meta">
+                    <span id="quizStepText">Вопрос 1 из 3</span>
+                    <span id="quizScoreText">Счёт: 0</span>
+                </div>
+                <div class="progress-bg">
+                    <div id="quizProgress"></div>
+                </div>
+                <div id="quizQuestionText"></div>
+                <div class="quiz-options" id="quizOptions"></div>
+                <div id="quizFeedback" class="hidden"></div>
+            </div>
+
+            <div id="quizDone" class="quiz-done hidden">
+                <div style="font-size: 2.8rem;">🏆</div>
+                <h3 style="font-family: var(--font-serif); color: var(--pink-deep); margin-top: 6px;">Ты справилась идеально!</h3>
+                <div class="quiz-badge" id="quizResultText">3 из 3</div>
+                <div>
+                    <button class="btn-soft" id="restartQuizBtn">Пройти ещё раз</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. БАНОЧКА «ОТКРОЙ, КОГДА...» -->
+        <section class="glass card-section">
+            <h2 class="section-heading">Открой, когда...</h2>
+            <p class="section-sub">Четыре маленькие записки на любой день</p>
+
+            <div class="jar-grid">
+                <button class="jar-btn" data-note="0">
+                    <span class="em">🌧️</span>
+                    <span>Когда грустно</span>
+                </button>
+                <button class="jar-btn" data-note="1">
+                    <span class="em">💌</span>
+                    <span>Когда скучаешь</span>
+                </button>
+                <button class="jar-btn" data-note="2">
+                    <span class="em">☕</span>
+                    <span>Когда устала</span>
+                </button>
+                <button class="jar-btn" data-note="3">
+                    <span class="em">✨</span>
+                    <span>Когда нужен знак</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 7. МИНИ-ИГРА (30 СЕКУНД) -->
+        <section class="glass card-section">
+            <h2 class="section-heading">Поймай вайб на встречу</h2>
+            <p class="section-sub">Лови сердечки, цветы и кофе за 30 секунд (мышкой или пальцем)</p>
+
+            <div class="game-hud">
+                <span>⏱ Время: <span id="gameTime">30</span>с</span>
+                <span>💖 Очки: <span id="gameScore">0</span></span>
+            </div>
+
+            <div class="game-stage">
+                <canvas id="gameCanvas"></canvas>
+
+                <div class="game-overlay" id="gameStartOverlay">
+                    <div style="font-size: 2.2rem;">💐💖⭐</div>
+                    <p style="font-weight: 700; color: var(--text-dark); max-width: 280px;">
+                        Нажимай на падающие сердечки и цветы — в конце тебя ждёт секретный купон!
+                    </p>
+                    <button class="btn-primary" id="startGameBtn">Начать игру</button>
+                </div>
+
+                <div class="game-overlay hidden" id="gameEndOverlay">
+                    <div style="font-size: 2rem;">🎉</div>
+                    <div style="font-weight: 800; color: var(--pink-deep);">
+                        Твой результат: <span id="finalGameScore">0</span>
+                    </div>
+                    <div class="coupon">
+                        <div class="coupon-top">Секретный купон • от Али для Аружан</div>
+                        <div class="coupon-main">От меня тебе цветы, когда встретимся 💐</div>
+                    </div>
+                    <button class="btn-soft" id="replayGameBtn">Сыграть ещё раз</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. ИНТЕРАКТИВНЫЙ КОНВЕРТ-ПИСЬМО -->
+        <section class="glass card-section">
+            <h2 class="section-heading">Письмо для тебя</h2>
+            <p class="section-sub">Нажми на конверт или кнопку — письмо выедет прямо изнутри</p>
+
+            <div class="env-wrap">
+                <div class="env-stage" id="envStage">
+                    <div class="envelope" id="envelope" role="button" tabindex="0" aria-label="Открыть конверт с письмом">
+                        <div class="env-back"></div>
+
+                        <div class="letter-sheet" id="letterSheet">
+                            <h3>Аружан, с 15-летием! 💖</h3>
+                            <p>
+                                Хоть сейчас между нами 640 километров — я в Астане, а ты в Омске — ты всё равно для меня очень близкий и важный человек.
+                            </p>
+                            <p>
+                                Я тебя очень ценю и правда очень рад и благодарен, что познакомился с тобой. Спасибо за твои сообщения, улыбки и за то, что с тобой так тепло и легко.
+                            </p>
+                            <p>
+                                В твои 15 лет я желаю тебе только самого светлого: верных людей рядом, ярких моментов, крутых идей и чтобы все твои мечты сбывались. Обязательно увидимся!
+                            </p>
+                            <div class="letter-sign">С теплом, твой Али 🌷</div>
+                        </div>
+
+                        <div class="env-pocket"></div>
+                        <div class="env-bottom"></div>
+                        <div class="env-label">Для Аружан</div>
+                        <div class="env-flap"></div>
+                        <div class="env-seal">💖</div>
+                    </div>
+                </div>
+
+                <div class="env-btn-row">
+                    <button class="btn-soft" id="toggleEnvelopeBtn">Открыть письмо 💌</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. ТОРТИК С ЦИФРАМИ «15» И СВЕЧКАМИ -->
+        <section class="glass card-section cake-area">
+            <h2 class="section-heading">Загадай желание</h2>
+            <p class="section-sub">Нажми на каждую свечку или кнопку ниже</p>
+
+            <div class="cake-stage">
+                <div class="candles-row">
+                    <div class="candle" id="candle1" title="Нажми, чтобы задуть">
+                        <div class="smoke">💨</div>
+                        <div class="flame"></div>
+                        <div class="num-candle">1</div>
+                    </div>
+                    <div class="candle" id="candle2" title="Нажми, чтобы задуть">
+                        <div class="smoke">💨</div>
+                        <div class="flame"></div>
+                        <div class="num-candle">5</div>
+                    </div>
+                </div>
+                <div class="cake-tier-top"></div>
+                <div class="cake-tier-bottom">С Днём Рождения!</div>
+                <div class="cake-plate"></div>
+            </div>
+
+            <div>
+                <button class="btn-primary" id="blowAllBtn">Задуть свечи 🌬️</button>
+            </div>
+            <div id="wishMessage" class="hidden">Ура! Желание загадано — оно обязательно сбудется ✨💖</div>
+        </section>
+
+        <div class="footer-note">Сделано с теплом • Али для Аружан • 15 лет</div>
+    </main>
+
+    <!-- МОДАЛКА ДЛЯ БАНОЧКИ -->
+    <div id="jarModal" class="hidden">
+        <div class="jar-modal-card">
+            <div class="jar-modal-em" id="jarModalEm">💌</div>
+            <div class="jar-modal-title" id="jarModalTitle">Записка</div>
+            <div class="jar-modal-text" id="jarModalText"></div>
+            <button class="btn-primary" id="closeJarModal">Обнимаю 💖</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            /* =========================================================
+               1. КОНФЕТТИ
+            ========================================================= */
+            const confettiCanvas = document.getElementById("confettiCanvas");
+            const cCtx = confettiCanvas.getContext("2d");
+            let confettiParticles = [];
+            let confettiAnimId = null;
+
+            function resizeConfetti() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            resizeConfetti();
+            window.addEventListener("resize", resizeConfetti);
+
+            function launchConfetti(count = 70) {
+                const colors = ["#ff69b4", "#ffb6c1", "#d63384", "#ffe4ec", "#f9a8d4", "#ffd166"];
+                for (let i = 0; i < count; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * confettiCanvas.width,
+                        y: -15 - Math.random() * 60,
+                        w: 6 + Math.random() * 7,
+                        h: 4 + Math.random() * 6,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        vx: (Math.random() - 0.5) * 4,
+                        vy: 2.5 + Math.random() * 3.5,
+                        rot: Math.random() * Math.PI * 2,
+                        vr: (Math.random() - 0.5) * 0.16,
+                        opacity: 1
+                    });
+                }
+                if (!confettiAnimId) animateConfetti();
+            }
+
+            function animateConfetti() {
+                cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vr;
+                    p.opacity -= 0.0045;
+                    cCtx.save();
+                    cCtx.translate(p.x, p.y);
+                    cCtx.rotate(p.rot);
+                    cCtx.globalAlpha = Math.max(0, p.opacity);
+                    cCtx.fillStyle = p.color;
+                    cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    cCtx.restore();
+                });
+                confettiParticles = confettiParticles.filter((p) => p.opacity > 0 && p.y < confettiCanvas.height + 20);
+                if (confettiParticles.length > 0) {
+                    confettiAnimId = requestAnimationFrame(animateConfetti);
+                } else {
+                    cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                    confettiAnimId = null;
+                }
+            }
+
+            /* =========================================================
+               2. НАДЁЖНАЯ НЕЖНАЯ МЕЛОДИЯ (WEB AUDIO API)
+            ========================================================= */
+            let audioCtx = null;
+            let masterGain = null;
+            let musicTimer = null;
+            let isPlaying = false;
+            let noteIdx = 0;
+
+            // Нежная романтическая прогрессия: Cmaj7 - Am7 - Fmaj7 - G6
+            const melodySequence = [
+                { melody: 523.25, bass: 130.81, chord: [261.63, 329.63, 493.88] }, // Cmaj7
+                { melody: 493.88, bass: null,   chord: [] },
+                { melody: 392.00, bass: null,   chord: [] },
+                { melody: 329.63, bass: null,   chord: [] },
+
+                { melody: 440.00, bass: 110.00, chord: [220.00, 261.63, 392.00] }, // Am7
+                { melody: 392.00, bass: null,   chord: [] },
+                { melody: 329.63, bass: null,   chord: [] },
+                { melody: 261.63, bass: null,   chord: [] },
+
+                { melody: 349.23, bass: 174.61, chord: [220.00, 261.63, 329.63] }, // Fmaj7
+                { melody: 329.63, bass: null,   chord: [] },
+                { melody: 261.63, bass: null,   chord: [] },
+                { melody: 220.00, bass: null,   chord: [] },
+
+                { melody: 392.00, bass: 196.00, chord: [246.94, 293.66, 329.63] }, // G6
+                { melody: 440.00, bass: null,   chord: [] },
+                { melody: 392.00, bass: null,   chord: [] },
+                { melody: 293.66, bass: null,   chord: [] }
+            ];
+
+            const musicToggle = document.getElementById("musicToggle");
+            const musicState = document.getElementById("musicState");
+            const volumeSlider = document.getElementById("volumeSlider");
+
+            function initAudio() {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) {
+                        throw new Error("Web Audio API не поддерживается");
+                    }
+                    audioCtx = new AudioContextClass();
+                    masterGain = audioCtx.createGain();
+                    masterGain.gain.value = parseFloat(volumeSlider.value) * 0.65;
+                    masterGain.connect(audioCtx.destination);
+                }
+                if (audioCtx.state === "suspended") {
+                    audioCtx.resume();
+                }
+            }
+
+            function playTone(freq, type, duration, peakGain) {
+                if (!audioCtx || !masterGain) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const env = audioCtx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, now);
+
+                env.gain.setValueAtTime(0.0001, now);
+                env.gain.linearRampToValueAtTime(peakGain, now + 0.035);
+                env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                osc.connect(env);
+                env.connect(masterGain);
+
+                osc.start(now);
+                osc.stop(now + duration + 0.05);
+            }
+
+            function playStep(step) {
+                // Основная нежная нота музыкальной шкатулки
+                playTone(step.melody, "sine", 1.8, 0.36);
+                playTone(step.melody * 2, "triangle", 1.1, 0.06);
+
+                // Тёплый бас и мягкий аккорд-пэд в начале каждого такта
+                if (step.bass) {
+                    playTone(step.bass, "triangle", 2.9, 0.22);
+                }
+                if (step.chord && step.chord.length > 0) {
+                    step.chord.forEach((freq) => {
+                        playTone(freq, "sine", 2.7, 0.11);
+                    });
+                }
+            }
+
+            function startMusic() {
+                try {
+                    initAudio();
+                    if (audioCtx && audioCtx.state === "suspended") {
+                        audioCtx.resume();
+                    }
+                    if (isPlaying) return;
+                    isPlaying = true;
+                    musicToggle.textContent = "❚❚";
+                    musicState.textContent = "Играет нежная мелодия";
+
+                    playStep(melodySequence[noteIdx % melodySequence.length]);
+                    noteIdx++;
+                    musicTimer = setInterval(() => {
+                        if (!isPlaying || !audioCtx) return;
+                        if (audioCtx.state === "suspended") {
+                            audioCtx.resume();
+                        }
+                        playStep(melodySequence[noteIdx % melodySequence.length]);
+                        noteIdx++;
+                    }, 700);
+                } catch (e) {
+                    musicState.textContent = "Звук недоступен в этом браузере";
+                }
+            }
+
+            function stopMusic() {
+                isPlaying = false;
+                if (musicTimer) {
+                    clearInterval(musicTimer);
+                    musicTimer = null;
+                }
+                musicToggle.textContent = "▶";
+                musicState.textContent = "На паузе";
+            }
+
+            musicToggle.addEventListener("click", () => {
+                if (isPlaying) stopMusic();
+                else startMusic();
+            });
+
+            volumeSlider.addEventListener("input", () => {
+                if (masterGain && audioCtx) {
+                    masterGain.gain.setTargetAtTime(parseFloat(volumeSlider.value) * 0.65, audioCtx.currentTime, 0.05);
+                }
+            });
+
+            /* =========================================================
+               8. КОНВЕРТ-ПИСЬМО (ОТКРЫТИЕ / ЗАКРЫТИЕ)
+            ========================================================= */
+            const envelope = document.getElementById("envelope");
+            const envStage = document.getElementById("envStage");
+            const toggleEnvelopeBtn = document.getElementById("toggleEnvelopeBtn");
+
+            function toggleEnvelope() {
+                const isOpen = envelope.classList.toggle("open");
+                envStage.classList.toggle("is-open", isOpen);
+                toggleEnvelopeBtn.textContent = isOpen ? "Спрятать письмо" : "Открыть письмо 💌";
+                if (isOpen) {
+                    launchConfetti(55);
+                }
+            }
+
+            envelope.addEventListener("click", (e) => {
+                // Чтобы скролл/выделение текста внутри открытого письма не закрывало его случайно
+                if (envelope.classList.contains("open") && e.target.closest("#letterSheet")) {
+                    return;
+                }
+                toggleEnvelope();
+            });
+
+            toggleEnvelopeBtn.addEventListener("click", toggleEnvelope);
+
+            /* =========================================================
+               3. СТАРТОВЫЙ ЭКРАН (ПЕРЕХОД НА ОСНОВНУЮ СТРАНИЦУ)
+            ========================================================= */
+            document.getElementById("openCardBtn").addEventListener("click", () => {
+                document.getElementById("introOverlay").classList.add("hidden");
+                document.getElementById("mainPage").classList.remove("hidden");
+                startMusic();
+                launchConfetti(90);
+            });
+
+            document.getElementById("heroConfettiBtn").addEventListener("click", () => {
+                launchConfetti(80);
+            });
+
+            /* =========================================================
+               4. МОСТ «АСТАНА ⇄ ОМСК»
+            ========================================================= */
+            let hugsSent = 0;
+            let currentDistance = 640;
+            const distanceBadge = document.getElementById("distanceBadge");
+            const hugCounter = document.getElementById("hugCounter");
+            const bridgeTrack = document.getElementById("bridgeTrack");
+
+            document.getElementById("sendHugBtn").addEventListener("click", () => {
+                hugsSent++;
+                hugCounter.textContent = `Обнимашек отправлено: ${hugsSent}`;
+
+                const heart = document.createElement("span");
+                heart.className = "flying-heart";
+                heart.textContent = hugsSent % 2 === 0 ? "🤗" : "💖";
+                bridgeTrack.appendChild(heart);
+                setTimeout(() => heart.remove(), 1200);
+
+                if (currentDistance > 0) {
+                    currentDistance = Math.max(0, currentDistance - 160);
+                }
+                if (currentDistance === 0) {
+                    distanceBadge.textContent = "0 км — Я всегда рядом!";
+                    distanceBadge.classList.add("near");
+                    launchConfetti(45);
+                } else {
+                    distanceBadge.textContent = `${currentDistance} км`;
+                }
+            });
+
+            /* =========================================================
+               5. КВИЗ (РОВНО 3 ВОПРОСА)
+            ========================================================= */
+            const quizData = [
+                {
+                    q: "Когда мы познакомились?",
+                    options: ["13.08.2026", "30.09.2026", "12.09.2026", "16.08.2026"],
+                    correct: [2],
+                    okMsg: "Точно! 12.09.2026 — самый классный день 💖",
+                    badMsg: "Почти! Правильная дата — 12.09.2026 😊"
+                },
+                {
+                    q: "Кого бы Аружан точно позвала к себе на ДР?",
+                    options: ["Стопбан", "Гориллыч", "Кореш", "Куертов"],
+                    correct: [0],
+                    okMsg: "Даа! Стопбан 100% в списке гостей 🔥",
+                    badMsg: "Не-а! Конечно же, Стопбан 😄"
+                },
+                {
+                    q: "Кого любит Аружан?",
+                    options: ["Али", "Аленка", "Алишка", "Алишок"],
+                    correct: [0, 1, 2, 3],
+                    okMsg: "Хе-хе, тут любой вариант правильный! 💘",
+                    badMsg: "Тут все варианты правильные!"
+                }
+            ];
+
+            let qIdx = 0;
+            let qScore = 0;
+
+            const quizBody = document.getElementById("quizBody");
+            const quizDone = document.getElementById("quizDone");
+            const quizStepText = document.getElementById("quizStepText");
+            const quizScoreText = document.getElementById("quizScoreText");
+            const quizProgress = document.getElementById("quizProgress");
+            const quizQuestionText = document.getElementById("quizQuestionText");
+            const quizOptions = document.getElementById("quizOptions");
+            const quizFeedback = document.getElementById("quizFeedback");
+
+            function renderQuestion() {
+                const item = quizData[qIdx];
+                quizStepText.textContent = `Вопрос ${qIdx + 1} из ${quizData.length}`;
+                quizScoreText.textContent = `Счёт: ${qScore}`;
+                quizProgress.style.width = `${((qIdx + 1) / quizData.length) * 100}%`;
+                quizQuestionText.textContent = item.q;
+                quizFeedback.classList.add("hidden");
+                quizOptions.innerHTML = "";
+
+                item.options.forEach((optText, idx) => {
+                    const btn = document.createElement("button");
+                    btn.className = "quiz-option";
+                    btn.textContent = optText;
+                    btn.addEventListener("click", () => handleAnswer(idx, btn));
+                    quizOptions.appendChild(btn);
+                });
+            }
+
+            function handleAnswer(selectedIdx, clickedBtn) {
+                const item = quizData[qIdx];
+                const allBtns = quizOptions.querySelectorAll(".quiz-option");
+                allBtns.forEach((b) => (b.disabled = true));
+
+                const isCorrect = item.correct.includes(selectedIdx);
+                if (isCorrect) {
+                    qScore++;
+                    clickedBtn.classList.add("correct");
+                    quizFeedback.style.background = "#dcfce7";
+                    quizFeedback.style.color = "#166534";
+                    quizFeedback.textContent = item.okMsg;
+                    if (item.correct.length === 4) {
+                        allBtns.forEach((b) => b.classList.add("correct"));
+                        launchConfetti(45);
+                    }
+                } else {
+                    clickedBtn.classList.add("wrong");
+                    item.correct.forEach((ci) => allBtns[ci].classList.add("correct"));
+                    quizFeedback.style.background = "#ffe4e6";
+                    quizFeedback.style.color = "#9f1239";
+                    quizFeedback.textContent = item.badMsg;
+                }
+                quizFeedback.classList.remove("hidden");
+                quizScoreText.textContent = `Счёт: ${qScore}`;
+
+                setTimeout(() => {
+                    qIdx++;
+                    if (qIdx < quizData.length) {
+                        renderQuestion();
+                    } else {
+                        quizBody.classList.add("hidden");
+                        quizDone.classList.remove("hidden");
+                        document.getElementById("quizResultText").textContent = `${qScore} из ${quizData.length} правильных 💖`;
+                        launchConfetti(90);
+                    }
+                }, 1500);
+            }
+
+            document.getElementById("restartQuizBtn").addEventListener("click", () => {
+                qIdx = 0;
+                qScore = 0;
+                quizDone.classList.add("hidden");
+                quizBody.classList.remove("hidden");
+                renderQuestion();
+            });
+
+            renderQuestion();
+
+            /* =========================================================
+               6. БАНОЧКА «ОТКРОЙ, КОГДА...»
+            ========================================================= */
+            const jarNotes = [
+                {
+                    em: "🌧️",
+                    title: "Когда грустно",
+                    text: "Помни, что ты невероятно светлая и добрая. Даже самый пасмурный день проходит — а если что, просто напиши мне, и я постараюсь тебя улыбнуть!"
+                },
+                {
+                    em: "💌",
+                    title: "Когда скучаешь",
+                    text: "Между Астаной и Омском всего 640 км, а мыслями и поддержкой мы всегда на одной волне. Я очень ценю наше общение."
+                },
+                {
+                    em: "☕",
+                    title: "Когда устала",
+                    text: "Сделай паузу, выдохни, налей себе чего-нибудь вкусного и не требуй от себя слишком многого. Ты большая умничка!"
+                },
+                {
+                    em: "✨",
+                    title: "Когда нужен знак",
+                    text: "Вот он — твой знак: у тебя всё получится, впереди куча крутых моментов и встреч. Верь в себя, а я всегда за тебя!"
+                }
+            ];
+
+            const jarModal = document.getElementById("jarModal");
+            document.querySelectorAll(".jar-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const note = jarNotes[parseInt(btn.dataset.note, 10)];
+                    document.getElementById("jarModalEm").textContent = note.em;
+                    document.getElementById("jarModalTitle").textContent = note.title;
+                    document.getElementById("jarModalText").textContent = note.text;
+                    jarModal.classList.remove("hidden");
+                });
+            });
+
+            document.getElementById("closeJarModal").addEventListener("click", () => {
+                jarModal.classList.add("hidden");
+            });
+
+            jarModal.addEventListener("click", (e) => {
+                if (e.target === jarModal) jarModal.classList.add("hidden");
+            });
+
+            /* =========================================================
+               7. МИНИ-ИГРА (30 СЕК)
+            ========================================================= */
+            const gameCanvas = document.getElementById("gameCanvas");
+            const gCtx = gameCanvas.getContext("2d");
+            const gameTimeEl = document.getElementById("gameTime");
+            const gameScoreEl = document.getElementById("gameScore");
+            const gameStartOverlay = document.getElementById("gameStartOverlay");
+            const gameEndOverlay = document.getElementById("gameEndOverlay");
+            const finalGameScoreEl = document.getElementById("finalGameScore");
+
+            let gameRunning = false;
+            let gameScore = 0;
+            let gameTimeLeft = 30;
+            let gameTimer = null;
+            let spawnTimer = null;
+            let gameAnimId = null;
+            let fallingItems = [];
+            const emojis = ["💖", "💐", "⭐", "☕", "🌸"];
+
+            function resizeGameCanvas() {
+                const rect = gameCanvas.parentElement.getBoundingClientRect();
+                gameCanvas.width = rect.width || 320;
+                gameCanvas.height = rect.height || 310;
+            }
+            resizeGameCanvas();
+            window.addEventListener("resize", resizeGameCanvas);
+
+            function spawnItem() {
+                const size = 34 + Math.random() * 10;
+                fallingItems.push({
+                    x: 24 + Math.random() * (gameCanvas.width - 48),
+                    y: -30,
+                    vy: 1.8 + Math.random() * 2.2,
+                    emoji: emojis[Math.floor(Math.random() * emojis.length)],
+                    size: size
+                });
+            }
+
+            function drawGame() {
+                if (!gameRunning) return;
+                gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+
+                for (let i = fallingItems.length - 1; i >= 0; i--) {
+                    const it = fallingItems[i];
+                    it.y += it.vy;
+                    gCtx.font = `${it.size}px sans-serif`;
+                    gCtx.textAlign = "center";
+                    gCtx.textBaseline = "middle";
+                    gCtx.fillText(it.emoji, it.x, it.y);
+                    if (it.y > gameCanvas.height + 40) {
+                        fallingItems.splice(i, 1);
+                    }
+                }
+                gameAnimId = requestAnimationFrame(drawGame);
+            }
+
+            function handleCatch(clientX, clientY) {
+                if (!gameRunning) return;
+                const rect = gameCanvas.getBoundingClientRect();
+                const x = clientX - rect.left;
+                const y = clientY - rect.top;
+
+                for (let i = fallingItems.length - 1; i >= 0; i--) {
+                    const it = fallingItems[i];
+                    const dist = Math.hypot(x - it.x, y - it.y);
+                    if (dist < it.size * 0.95) {
+                        fallingItems.splice(i, 1);
+                        gameScore++;
+                        gameScoreEl.textContent = gameScore;
+                        break;
+                    }
+                }
+            }
+
+            gameCanvas.addEventListener("mousedown", (e) => handleCatch(e.clientX, e.clientY));
+            gameCanvas.addEventListener("touchstart", (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    handleCatch(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+
+            function startGame() {
+                resizeGameCanvas();
+                gameRunning = true;
+                gameScore = 0;
+                gameTimeLeft = 30;
+                fallingItems = [];
+                gameScoreEl.textContent = "0";
+                gameTimeEl.textContent = "30";
+                gameStartOverlay.classList.add("hidden");
+                gameEndOverlay.classList.add("hidden");
+
+                spawnItem();
+                spawnTimer = setInterval(spawnItem, 650);
+                gameTimer = setInterval(() => {
+                    gameTimeLeft--;
+                    gameTimeEl.textContent = gameTimeLeft;
+                    if (gameTimeLeft <= 0) endGame();
+                }, 1000);
+                drawGame();
+            }
+
+            function endGame() {
+                gameRunning = false;
+                clearInterval(spawnTimer);
+                clearInterval(gameTimer);
+                cancelAnimationFrame(gameAnimId);
+                gCtx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+                finalGameScoreEl.textContent = gameScore;
+                gameEndOverlay.classList.remove("hidden");
+                launchConfetti(85);
+            }
+
+            document.getElementById("startGameBtn").addEventListener("click", startGame);
+            document.getElementById("replayGameBtn").addEventListener("click", startGame);
+
+            /* =========================================================
+               9. ТОРТИК С ЦИФРАМИ «15» И СВЕЧКАМИ
+            ========================================================= */
+            const candles = [
+                document.getElementById("candle1"),
+                document.getElementById("candle2")
+            ];
+            const wishMessage = document.getElementById("wishMessage");
+
+            function checkCandles() {
+                const allOut = candles.every((c) => c.classList.contains("out"));
+                if (allOut) {
+                    wishMessage.classList.remove("hidden");
+                    launchConfetti(100);
+                }
+            }
+
+            candles.forEach((candle) => {
+                candle.addEventListener("click", () => {
+                    candle.classList.add("out");
+                    checkCandles();
+                });
+            });
+
+            document.getElementById("blowAllBtn").addEventListener("click", () => {
+                candles.forEach((c) => c.classList.add("out"));
+                checkCandles();
+            });
+        });
+    </script>
+</body>
+</html>
